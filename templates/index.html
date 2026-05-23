@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Quick Note</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  </head>
+  <body>
+    <div class="container">
+      <h1>Quick Note Application</h1>
+
+      <section class="editor">
+        <textarea id="new-note" placeholder="Type your note here..."></textarea>
+        <div class="controls">
+          <button id="save-btn">Save Note</button>
+        </div>
+      </section>
+
+      <section class="notes">
+        <h2>Your Saved Notes</h2>
+        <div id="notes-list" class="notes-list"></div>
+      </section>
+    </div>
+    <!-- Edit modal -->
+    <div id="edit-modal" class="modal hidden">
+      <div class="modal-content">
+        <h3>Edit Note</h3>
+        <textarea id="edit-text" rows="6"></textarea>
+        <div class="modal-actions">
+          <button id="save-edit">Save</button>
+          <button id="cancel-edit">Cancel</button>
+        </div>
+      </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='app.js') }}"></script>
+  </body>
+</html>
