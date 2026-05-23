@@ -1,9 +1,20 @@
+import os
 from flask import Flask, render_template, request, jsonify
 from flask_sqlalchemy import SQLAlchemy
 from datetime import datetime
 
 app = Flask(__name__, static_folder='static', template_folder='templates')
-app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///notes.db'
+# Use a DATABASE_URL environment variable (Postgres on Render) or fall back to local SQLite
+db_url = os.environ.get('DATABASE_URL')
+if db_url:
+    app.config['SQLALCHEMY_DATABASE_URI'] = db_url
+else:
+    # ensure instance directory exists and use absolute path for sqlite
+    here = os.path.dirname(os.path.abspath(__file__))
+    instance_dir = os.path.join(here, 'instance')
+    os.makedirs(instance_dir, exist_ok=True)
+    sqlite_path = os.path.join(instance_dir, 'notes.db')
+    app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///' + os.path.abspath(sqlite_path)
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 db = SQLAlchemy(app)
 
@@ -66,5 +77,13 @@ def note_detail(note_id):
 
 
 if __name__ == '__main__':
+    # If using the local SQLite fallback, ensure the parent directory exists
+    db_uri = app.config.get('SQLALCHEMY_DATABASE_URI', '')
+    if db_uri.startswith('sqlite:///'):
+        db_path = db_uri.replace('sqlite:///', '')
+        db_dir = os.path.dirname(db_path)
+        if db_dir and not os.path.exists(db_dir):
+            os.makedirs(db_dir, exist_ok=True)
+
     create_tables()
     app.run(debug=True, host='127.0.0.1', port=5000)
