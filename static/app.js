@@ -69,18 +69,6 @@ function closeEditModal(){
   document.getElementById('edit-modal').classList.add('hidden');
 }
 
-document.addEventListener('DOMContentLoaded', ()=>{
-  document.getElementById('save-btn').addEventListener('click', saveNote);
-  document.getElementById('save-edit').addEventListener('click', async ()=>{
-    const txt = document.getElementById('edit-text').value.trim();
-    if (!txt) return alert('Note is empty');
-    const resp = await fetch(`/api/notes/${currentEditId}`, { method:'PUT', headers:{'Content-Type':'application/json'}, body: JSON.stringify({content: txt}) });
-    if (resp.ok) { closeEditModal(); loadNotes(); } else { alert('Failed to update'); }
-  });
-  document.getElementById('cancel-edit').addEventListener('click', ()=>{ closeEditModal(); });
-  loadNotes();
-});
-
 async function loadNotes(){
   const list = document.getElementById('notes-list');
   list.innerHTML = '';
@@ -96,10 +84,43 @@ async function saveNote(){
   const content = ta.value.trim();
   if (!content) return alert('Note is empty');
   const resp = await fetch('/api/notes', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({content}) });
-  if (resp.ok) { ta.value = ''; loadNotes(); } else { alert('Failed to save note'); }
+  if (resp.ok) {
+    ta.value = '';
+    loadNotes();
+    return;
+  }
+
+  let message = 'Failed to save note';
+  try {
+    const data = await resp.json();
+    if (data && data.error) message = data.error;
+  } catch (e) {
+    const text = await resp.text();
+    if (text) message = text;
+  }
+  alert(message);
 }
 
-document.addEventListener('DOMContentLoaded', ()=>{
-  document.getElementById('save-btn').addEventListener('click', saveNote);
-  loadNotes();
-});
+const saveBtn = document.getElementById('save-btn');
+const saveEditBtn = document.getElementById('save-edit');
+const cancelEditBtn = document.getElementById('cancel-edit');
+
+if (saveBtn) {
+  saveBtn.addEventListener('click', saveNote);
+}
+
+if (saveEditBtn) {
+  saveEditBtn.addEventListener('click', async ()=>{
+    const txt = document.getElementById('edit-text').value.trim();
+    if (!txt) return alert('Note is empty');
+    const resp = await fetch(`/api/notes/${currentEditId}`, { method:'PUT', headers:{'Content-Type':'application/json'}, body: JSON.stringify({content: txt}) });
+    if (resp.ok) { closeEditModal(); loadNotes(); } else { alert('Failed to update'); }
+  });
+}
+
+if (cancelEditBtn) {
+  cancelEditBtn.addEventListener('click', ()=>{ closeEditModal(); });
+}
+
+window.loadNotes = loadNotes;
+loadNotes();
